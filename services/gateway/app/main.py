@@ -33,11 +33,11 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 async def health() -> dict:
     """게이트웨이와 내부 서비스 5개 상태를 한 번에 확인."""
     checks = {
-        "user": clients.user().GetProfile(common_pb2.UserId(user_id=0), timeout=2),
-        "content": clients.content().ListCatalog(common_pb2.Empty(), timeout=2),
-        "cpti": clients.cpti().GetPoints(common_pb2.UserId(user_id=0), timeout=2),
-        "recommendation": clients.recommendation().Recommend(recommendation_pb2.RecommendRequest(user_id=0, limit=1), timeout=2),
-        "ai": clients.ai().Summarize(ai_pb2.SummarizeRequest(text="상태 확인"), timeout=2),
+        "user": clients.user().GetProfile(common_pb2.UserId(user_id=0), timeout=8),
+        "content": clients.content().ListCatalog(common_pb2.Empty(), timeout=8),
+        "cpti": clients.cpti().GetPoints(common_pb2.UserId(user_id=0), timeout=8),
+        "recommendation": clients.recommendation().Recommend(recommendation_pb2.RecommendRequest(user_id=0, limit=1), timeout=8),
+        "ai": clients.ai().Summarize(ai_pb2.SummarizeRequest(text="상태 확인"), timeout=8),
     }
     out = {}
     for name, call in checks.items():

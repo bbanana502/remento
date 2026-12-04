@@ -2,6 +2,7 @@
 
 점수(0~100) = 장르 유사도 50 + CPTI 적합도 35 + 선호 매체 15
 """
+import asyncio
 from collections import Counter
 
 import grpc
@@ -47,13 +48,17 @@ def score_item(item, genre_w: Counter, type_w: Counter, code: str) -> tuple[int,
 class RecommendationService(recommendation_pb2_grpc.RecommendationServiceServicer):
     async def Recommend(self, request, context):
         uid = common_pb2.UserId(user_id=request.user_id)
-        stats = await clients.content().GetStats(uid)
-        catalog = await clients.content().ListCatalog(common_pb2.Empty())
-        try:
-            cpti = await clients.cpti().Analyze(uid)
-            code = cpti.code
-        except grpc.aio.AioRpcError:
-            code = ""  # CPTI가 잠깐 안 돼도 장르 기반 추천은 계속
+        # 서로 의존하지 않는 호출 3개를 동시에 보낸다
+        stats, catalog, cpti = await asyncio.gather(
+            clients.content().GetStats(uid),
+            clients.content().ListCatalog(common_pb2.Empty()),
+            clients.cpti().Analyze(uid),
+            return_exceptions=True,
+        )
+        for r in (stats, catalog):
+            if isinstance(r, BaseException):
+                raise r
+        code = "" if isinstance(cpti, BaseException) else cpti.code  # CPTI가 안 돼도 장르 기반 추천은 계속
         genre_w = Counter({kc.key: kc.count for kc in stats.genre_counts})
         type_w = Counter({kc.key: kc.count for kc in stats.type_counts})
         seen = set(stats.seen_catalog_ids)
