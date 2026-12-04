@@ -1,0 +1,68 @@
+# Remento — 계획서 6장 시스템 구조 그대로
+#   클라이언트 ──WebSocket(JSON)──> gateway ──gRPC──> user / content / cpti / recommendation / ai ──> PostgreSQL
+# 실행: docker compose up --build   (게이트웨이: ws://localhost:8000/ws)
+x-service: &service
+  build:
+    context: ./services
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql://remento:remento@postgres:5432/remento
+    JWT_SECRET: ${JWT_SECRET:-remento-dev-secret-change-me}
+    USER_GRPC: user:50051
+    CONTENT_GRPC: content:50052
+    CPTI_GRPC: cpti:50053
+    RECOMMENDATION_GRPC: recommendation:50054
+    AI_GRPC: ai:50055
+    AI_PROVIDER: mock
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: remento
+      POSTGRES_PASSWORD: remento
+      POSTGRES_DB: remento
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U remento"]
+      interval: 3s
+      retries: 20
+
+  user:
+    <<: *service
+    build: { context: ./services, args: { SERVICE: user } }
+    environment: { <<: *env, GRPC_PORT: "50051" }
+
+  content:
+    <<: *service
+    build: { context: ./services, args: { SERVICE: content } }
+    environment: { <<: *env, GRPC_PORT: "50052" }
+
+  cpti:
+    <<: *service
+    build: { context: ./services, args: { SERVICE: cpti } }
+    environment: { <<: *env, GRPC_PORT: "50053" }
+
+  recommendation:
+    <<: *service
+    build: { context: ./services, args: { SERVICE: recommendation } }
+    environment: { <<: *env, GRPC_PORT: "50054" }
+
+  ai:
+    <<: *service
+    build: { context: ./services, args: { SERVICE: ai } }
+    environment: { <<: *env, GRPC_PORT: "50055" }
+
+  gateway:
+    <<: *service
+    build: { context: ./services, args: { SERVICE: gateway } }
+    ports:
+      - "8000:8000"
+    depends_on: [user, content, cpti, recommendation, ai]
+
+volumes:
+  pgdata:

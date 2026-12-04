@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package remento.v1;
+
+import "common.proto";
+
+// AI 복기: 마지막 감상 지점까지 스포일러 없이 요약 · 인물 관계도 · 사건 타임라인
+service AiService {
+  rpc Recap(RecapRequest) returns (RecapReply);
+  rpc Summarize(SummarizeRequest) returns (SummaryReply);
+}
+
+message RecapRequest {
+  int32 user_id = 1;
+  int32 entry_id = 2;
+  int32 position = 3;      // 0이면 현재 진행 위치
+  string pasted_text = 4;  // 사용자가 붙여 넣은 페이지 내용 (선택)
+}
+
+message RecapReply {
+  string title = 1;
+  string item_type = 2;
+  int32 position = 3;
+  string unit_label = 4;
+  string spoiler_notice = 5;
+  string summary = 6;
+  repeated string must_know = 7;
+  repeated Character characters = 8;
+  repeated Relation relations = 9;
+  repeated StoryEvent timeline = 10;
+  repeated string keywords = 11;
+  string provider = 12;    // mock | claude ...
+  int32 source_count = 13; // 요약에 쓴 감상록 수
+  int32 next_position = 14;
+}
+
+message SummarizeRequest {
+  string text = 1;
+  string title = 2;
+}
+
+message SummaryReply {
+  string summary = 1;
+  repeated Character characters = 2;
+  repeated string keywords = 3;
+  repeated StoryEvent events = 4;
+  string provider = 5;
+}

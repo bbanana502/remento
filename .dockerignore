@@ -1,0 +1,8 @@
+.venv
+data
+web
+mobile
+docs
+**/__pycache__
+**/*.pyc
+.git

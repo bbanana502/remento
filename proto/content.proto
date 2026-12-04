@@ -1,0 +1,171 @@
+syntax = "proto3";
+
+package remento.v1;
+
+import "common.proto";
+
+// 감상 기록 · 감상록 · 감상 습관(잔디) · 인물/사건 데이터
+service ContentService {
+  rpc SearchCatalog(SearchCatalogRequest) returns (CatalogList);
+  rpc GetCatalogItem(CatalogItemId) returns (CatalogItem);
+  rpc ListCatalog(Empty) returns (CatalogList);
+
+  rpc AddToLibrary(AddToLibraryRequest) returns (LibraryEntry);
+  rpc ListLibrary(UserId) returns (LibraryList);
+  rpc GetLibraryEntry(EntryRequest) returns (LibraryEntry);
+  rpc UpdateProgress(UpdateProgressRequest) returns (LibraryEntry);
+
+  rpc CreateReview(CreateReviewRequest) returns (Review);
+  rpc ListReviews(ListReviewsRequest) returns (ReviewList);
+
+  // AI 복기용: 마지막 감상 지점까지의 감상록만 돌려준다 (스포일러 차단)
+  rpc GetRecapSource(RecapSourceRequest) returns (RecapSource);
+
+  rpc RecordActivity(RecordActivityRequest) returns (Ack);
+  rpc GetActivity(ActivityRequest) returns (ActivitySummary);
+  rpc GetStats(UserId) returns (ContentStats);
+}
+
+message SearchCatalogRequest {
+  string query = 1;
+  string type = 2;
+}
+
+message CatalogItemId {
+  int32 id = 1;
+}
+
+message CatalogList {
+  repeated CatalogItem items = 1;
+}
+
+message AddToLibraryRequest {
+  int32 user_id = 1;
+  int32 catalog_id = 2;
+}
+
+message LibraryEntry {
+  int32 id = 1;
+  int32 user_id = 2;
+  CatalogItem item = 3;
+  int32 position = 4;          // 마지막으로 감상한 회차 / 페이지 / 분
+  string status = 5;           // watching | paused | done
+  string started_at = 6;
+  string last_activity_at = 7;
+  int32 days_since_last = 8;   // 마지막 감상 후 지난 날 (복기 권유용)
+  int32 review_count = 9;
+}
+
+message LibraryList {
+  repeated LibraryEntry entries = 1;
+}
+
+message EntryRequest {
+  int32 user_id = 1;
+  int32 entry_id = 2;
+}
+
+message UpdateProgressRequest {
+  int32 user_id = 1;
+  int32 entry_id = 2;
+  int32 position = 3;
+  int32 minutes = 4;           // 이번에 감상한 시간
+}
+
+message CreateReviewRequest {
+  int32 user_id = 1;
+  int32 entry_id = 2;
+  int32 position = 3;
+  repeated Character characters = 4;
+  repeated Relation relations = 5;
+  repeated StoryEvent events = 6;
+  string review_text = 7;
+  int32 rating = 8;            // 1~5
+  string focus = 9;            // story | visual (CPTI N/E 축)
+}
+
+message Review {
+  int32 id = 1;
+  int32 entry_id = 2;
+  int32 user_id = 3;
+  int32 position = 4;
+  repeated Character characters = 5;
+  repeated Relation relations = 6;
+  repeated StoryEvent events = 7;
+  string review_text = 8;
+  int32 rating = 9;
+  string focus = 10;
+  string created_at = 11;
+  string item_title = 12;
+  string item_type = 13;
+  string unit_label = 14;
+}
+
+message ListReviewsRequest {
+  int32 user_id = 1;
+  int32 entry_id = 2;          // 0이면 전체
+  int32 limit = 3;
+}
+
+message ReviewList {
+  repeated Review reviews = 1;
+}
+
+message RecapSourceRequest {
+  int32 user_id = 1;
+  int32 entry_id = 2;
+  int32 position = 3;          // 0이면 현재 진행 위치
+}
+
+message RecapSource {
+  LibraryEntry entry = 1;
+  int32 position = 2;
+  repeated Review reviews = 3; // position 이하의 감상록만
+}
+
+message RecordActivityRequest {
+  int32 user_id = 1;
+  string kind = 2;             // watch | review | recap
+  int32 entry_id = 3;
+  int32 minutes = 4;
+}
+
+message ActivityRequest {
+  int32 user_id = 1;
+  int32 days = 2;
+}
+
+message DayCount {
+  string date = 1;             // YYYY-MM-DD
+  int32 count = 2;
+  int32 watch = 3;
+  int32 review = 4;
+  int32 recap = 5;
+}
+
+message ActivitySummary {
+  repeated DayCount days = 1;
+  int32 current_streak = 2;
+  int32 longest_streak = 3;
+  int32 total = 4;
+  int32 this_week = 5;
+}
+
+message KeyCount {
+  string key = 1;
+  int32 count = 2;
+}
+
+message ContentStats {
+  repeated KeyCount type_counts = 1;
+  repeated KeyCount genre_counts = 2;
+  repeated KeyCount format_counts = 3;   // text | video
+  repeated KeyCount world_counts = 4;    // series | standalone
+  repeated KeyCount focus_counts = 5;    // story | visual
+  repeated int32 hour_histogram = 6;     // 0~23시 활동 수
+  int32 total_minutes = 7;
+  int32 review_count = 8;
+  int32 library_count = 9;
+  int32 done_count = 10;
+  repeated int32 seen_catalog_ids = 11;
+}

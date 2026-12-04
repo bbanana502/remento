@@ -1,0 +1,18 @@
+# Render Blueprint — 백엔드(게이트웨이 + 서비스 5개)를 무료 웹 서비스 하나로 배포
+services:
+  - type: web
+    name: remento-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL        # Supabase 연결 문자열 (배포할 때 직접 입력)
+        sync: false
+      - key: DB_SCHEMA
+        value: remento
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_PROVIDER
+        value: mock

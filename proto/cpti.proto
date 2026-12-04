@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package remento.v1;
+
+import "common.proto";
+
+// CPTI(Content Preference Type Indicator) 유형 분석 + 포인트 · 상점
+service CptiService {
+  rpc Analyze(UserId) returns (CptiResult);
+  rpc GetPoints(UserId) returns (PointBalance);
+  rpc AwardPoints(AwardRequest) returns (PointBalance);
+  rpc ListShop(UserId) returns (ShopList);
+  rpc Purchase(ShopItemRequest) returns (PurchaseReply);
+  rpc Equip(ShopItemRequest) returns (ShopList);
+}
+
+message CptiAxis {
+  string key = 1;          // TV | DR | CS | NE
+  string left = 2;         // T
+  string right = 3;        // V
+  string left_label = 4;   // 글 중심
+  string right_label = 5;  // 영상 중심
+  int32 left_score = 6;    // 0~100
+  int32 right_score = 7;
+  string picked = 8;
+}
+
+message CptiResult {
+  string code = 1;         // 예: TDCN
+  repeated CptiAxis axes = 2;
+  string title = 3;
+  string description = 4;
+  repeated string keywords = 5;
+  bool enough_data = 6;
+}
+
+message PointTx {
+  int32 amount = 1;
+  string reason = 2;
+  string created_at = 3;
+}
+
+message PointBalance {
+  int32 balance = 1;
+  int32 earned_total = 2;
+  repeated PointTx history = 3;
+  int32 awarded = 4;       // 이번 요청으로 받은 포인트 (하루 한도 넘으면 0)
+}
+
+message AwardRequest {
+  int32 user_id = 1;
+  string reason = 2;       // watch | review | recap | streak
+  int32 ref_id = 3;
+}
+
+message ShopItem {
+  string id = 1;
+  string name = 2;
+  string kind = 3;         // frame | theme | badge
+  int32 price = 4;
+  bool owned = 5;
+  bool equipped = 6;
+  string preview = 7;      // 색상 코드 또는 배지 문구
+  string description = 8;
+}
+
+message ShopList {
+  repeated ShopItem items = 1;
+  int32 balance = 2;
+}
+
+message ShopItemRequest {
+  int32 user_id = 1;
+  string item_id = 2;
+}
+
+message PurchaseReply {
+  bool ok = 1;
+  string message = 2;
+  int32 balance = 3;
+  ShopItem item = 4;
+}

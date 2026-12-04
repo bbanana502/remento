@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package remento.v1;
+
+import "common.proto";
+
+// 회원가입 · 로그인 · 인증 · 프로필
+service UserService {
+  rpc SignUp(SignUpRequest) returns (AuthReply);
+  rpc Login(LoginRequest) returns (AuthReply);
+  rpc VerifyToken(VerifyTokenRequest) returns (User);
+  rpc GetProfile(UserId) returns (User);
+  rpc UpdateProfile(UpdateProfileRequest) returns (User);
+  rpc SetCosmetics(SetCosmeticsRequest) returns (User);
+}
+
+message User {
+  int32 id = 1;
+  string email = 2;
+  string nickname = 3;
+  string bio = 4;
+  string avatar_frame = 5;   // 상점에서 장착한 프로필 테두리
+  string theme = 6;          // 상점에서 장착한 테마
+  string badge = 7;          // 상점에서 장착한 배지
+  string created_at = 8;
+}
+
+message SignUpRequest {
+  string email = 1;
+  string password = 2;
+  string nickname = 3;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthReply {
+  string token = 1;
+  User user = 2;
+}
+
+message VerifyTokenRequest {
+  string token = 1;
+}
+
+message UpdateProfileRequest {
+  int32 user_id = 1;
+  string nickname = 2;
+  string bio = 3;
+}
+
+message SetCosmeticsRequest {
+  int32 user_id = 1;
+  string avatar_frame = 2;
+  string theme = 3;
+  string badge = 4;
+}

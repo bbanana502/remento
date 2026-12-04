@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package remento.v1;
+
+// 여러 서비스가 함께 쓰는 메시지
+
+message Empty {}
+
+message UserId {
+  int32 user_id = 1;
+}
+
+message Ack {
+  bool ok = 1;
+  string message = 2;
+}
+
+// 콘텐츠 카탈로그 항목 (영화 · 드라마 · 웹툰 · 도서)
+message CatalogItem {
+  int32 id = 1;
+  string title = 2;
+  string type = 3;               // movie | drama | webtoon | book
+  repeated string genres = 4;
+  string creator = 5;
+  int32 year = 6;
+  int32 total_units = 7;         // 전체 회차 / 페이지 / 분
+  string unit_label = 8;         // 화 | 페이지 | 분
+  string synopsis = 9;
+  string world = 10;             // series | standalone
+  string cover_color = 11;       // 표지 대신 쓰는 대표 색
+  string format = 12;            // text | video (CPTI T/V 축)
+}
+
+message Character {
+  string name = 1;
+  string role = 2;
+  string note = 3;
+}
+
+message Relation {
+  string from = 1;
+  string to = 2;
+  string label = 3;
+  string kind = 4;               // ally | rival | love | family | etc
+}
+
+message StoryEvent {
+  int32 position = 1;
+  string title = 2;
+  string detail = 3;
+}

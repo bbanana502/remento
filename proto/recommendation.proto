@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package remento.v1;
+
+import "common.proto";
+
+// 감상한 작품의 장르 · CPTI 유형을 비교 · 분석해 취향에 맞는 콘텐츠 추천
+service RecommendationService {
+  rpc Recommend(RecommendRequest) returns (RecommendList);
+}
+
+message RecommendRequest {
+  int32 user_id = 1;
+  int32 limit = 2;
+  string type = 3;         // 비우면 전체
+}
+
+message Recommendation {
+  CatalogItem item = 1;
+  int32 score = 2;         // 0~100
+  string reason = 3;
+}
+
+message RecommendList {
+  repeated Recommendation items = 1;
+  string cpti_code = 2;
+  repeated string top_genres = 3;
+}
