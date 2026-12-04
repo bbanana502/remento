@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Bot, ChevronDown, ClipboardPaste, Lightbulb, Play, Sparkles, Hash } from "lucide-react";
+import { ChevronDown, ClipboardPaste, Play, RotateCw, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "../api/ws";
 import { useApi } from "../api/hooks";
 import type { RecapReply } from "../api/types";
 import { RelationGraph } from "../components/RelationGraph";
 import { ProgressDialog } from "../components/ProgressDialog";
 import { ErrorState, PageHeader, PageSkeleton, SectionHeader, Spinner } from "../components/ui";
-import { colorFromString, initial } from "../lib/format";
+import { initial } from "../lib/format";
 
 type Tab = "summary" | "graph" | "timeline" | "keywords";
 const TABS: { key: Tab; label: string }[] = [
@@ -75,11 +75,11 @@ export default function RecapPage() {
       ) : recap ? (
         <div className="recap-body">
           <div className="spoiler-banner">
-            <Sparkles size={20} />
+            <ShieldCheck size={18} />
             <div>
               <strong>
-                스포일러 걱정 없이 {recap.position}
-                {recap.unitLabel}까지의 내용을 요약했어요!
+                {recap.position}
+                {recap.unitLabel}까지의 내용만 요약했어요
               </strong>
               <p className="small muted">{recap.spoilerNotice}</p>
             </div>
@@ -95,7 +95,7 @@ export default function RecapPage() {
 
           {tab === "summary" && (
             <div className="stack">
-              <section className="card soft">
+              <section className="card">
                 <h3 className="card-title">
                   {recap.position}
                   {recap.unitLabel}까지의 주요 내용 요약
@@ -105,7 +105,7 @@ export default function RecapPage() {
               {recap.mustKnow.length > 0 && (
                 <section className="card">
                   <h3 className="card-title">
-                    <Lightbulb size={16} color="#F08C00" /> 다음 {recap.unitLabel} 전에 꼭 알아야 할 것
+                    다음 {recap.unitLabel} 전에 꼭 알아야 할 것
                   </h3>
                   <ol className="must-list">
                     {recap.mustKnow.map((m, i) => (
@@ -137,7 +137,7 @@ export default function RecapPage() {
                 <section className="card list-card">
                   {recap.characters.map((c) => (
                     <div key={c.name} className="list-row">
-                      <div className="char-dot" style={{ background: colorFromString(c.name) }}>
+                      <div className="char-dot">
                         {initial(c.name)}
                       </div>
                       <div className="grow">
@@ -181,9 +181,8 @@ export default function RecapPage() {
             <section className="card">
               <div className="keyword-cloud">
                 {recap.keywords.map((k, i) => (
-                  <span key={k} className={`kw kw-${i % 4}`}>
-                    <Hash size={14} />
-                    {k.replace(/^#+/, "")}
+                  <span key={k} className={`kw ${i < 3 ? "kw-top" : ""}`}>
+                    #{k.replace(/^#+/, "")}
                   </span>
                 ))}
                 {recap.keywords.length === 0 && <p className="muted small">키워드가 아직 없어요.</p>}
@@ -203,14 +202,14 @@ export default function RecapPage() {
                 <textarea rows={6} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="여기에 텍스트를 붙여 넣으세요" />
                 {error && recap && <p className="form-error">{error.message}</p>}
                 <button className="btn btn-primary" disabled={!pasted.trim() || pasting} onClick={() => load(pasted.trim())}>
-                  {pasting ? <Spinner size={16} /> : <Sparkles size={16} />} 이 내용으로 다시 복기하기
+                  {pasting ? <Spinner size={16} /> : <RotateCw size={15} />} 이 내용으로 다시 복기하기
                 </button>
               </div>
             )}
           </section>
 
           <p className="provider-note">
-            <Bot size={12} /> {recap.provider === "mock" ? "목업 AI" : recap.provider} · 감상록 {recap.sourceCount}개 기반
+            {recap.provider === "mock" ? "목업 AI" : recap.provider} · 감상록 {recap.sourceCount}개 기반
           </p>
 
           <div className="bottom-cta">

@@ -14,6 +14,7 @@ x-service: &service
     RECOMMENDATION_GRPC: recommendation:50054
     AI_GRPC: ai:50055
     AI_PROVIDER: mock
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   depends_on:
     postgres:
       condition: service_healthy

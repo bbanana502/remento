@@ -17,26 +17,20 @@ export function CptiHex({ code, title, size = 140 }: { code: string; title?: str
     [76, 74],
   ];
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`CPTI ${code}`}>
-      <defs>
-        <linearGradient id="hexg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--primary)" stopOpacity="0.55" />
-          <stop offset="1" stopColor="var(--primary)" />
-        </linearGradient>
-      </defs>
-      <polygon points={pts} fill="url(#hexg)" />
-      <polygon points={inner} fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="0.8" />
+    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`CPTI ${code}`} className="cpti-hex">
+      <polygon points={pts} fill="var(--surface)" stroke="var(--line-strong)" strokeWidth="0.8" />
+      <polygon points={inner} fill="none" stroke="var(--line-strong)" strokeOpacity="0.7" strokeWidth="0.5" strokeDasharray="1.5 1.5" />
       {letters.map((l, i) => (
-        <text key={i} x={pos[i][0]} y={pos[i][1]} textAnchor="middle" fontSize="7" fontWeight="700" fill="#fff" opacity="0.9">
+        <text key={i} x={pos[i][0]} y={pos[i][1]} textAnchor="middle" fontSize="6.5" fontWeight="600" fill="var(--muted)">
           {l}
         </text>
       ))}
-      <circle cx="50" cy="52" r="17" fill="#fff" />
-      <text x="50" y={title ? 52 : 55} textAnchor="middle" fontSize="8" fontWeight="800" fill="var(--primary)">
+      <circle cx="50" cy="52" r="17" fill="var(--card)" stroke="var(--line)" strokeWidth="0.6" />
+      <text x="50" y={title ? 52 : 55} textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--text)">
         {code || "-"}
       </text>
       {title && (
-        <text x="50" y="60" textAnchor="middle" fontSize="4.6" fontWeight="600" fill="var(--primary)">
+        <text x="50" y="60" textAnchor="middle" fontSize="4.6" fontWeight="500" fill="var(--muted)">
           {title.length > 8 ? title.slice(0, 8) : title}
         </text>
       )}

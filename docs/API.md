@@ -117,6 +117,8 @@ interface RecapReply {
 |---|---|---|
 | `auth.signup` | `{ email, password, nickname }` | `{ token, user: User }` |
 | `auth.login` | `{ email, password }` | `{ token, user: User }` |
+| `auth.config` | `{}` | `{ googleClientId }` ("" 이면 Google 로그인 꺼짐) |
+| `auth.google` | `{ idToken }` (Google Identity Services credential) | `{ token, user: User, isNew }` |
 | `auth.resume` | `{ token }` | `{ user: User }` (이후 이 연결은 로그인 상태) |
 | `auth.me` | `{}` | `{ user: User }` |
 | `profile.update` | `{ nickname, bio }` | `{ user: User }` |

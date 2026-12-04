@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookmarkPlus, Check, Sparkles } from "lucide-react";
+import { BookmarkPlus, Check, Compass, CornerDownRight } from "lucide-react";
 import { api, ApiError } from "../api/ws";
 import { useApi } from "../api/hooks";
 import type { ContentType } from "../api/types";
@@ -43,7 +43,7 @@ export default function RecommendPage() {
       <PageHeader title="추천 콘텐츠" back />
       {data && (
         <div className="hint-banner soft">
-          <Sparkles size={18} />
+          <Compass size={16} />
           <p className="small">
             <strong>{data.cptiCode || "-"}</strong> 유형
             {data.topGenres.length > 0 && <> · 자주 본 장르 {data.topGenres.join(", ")}</>} 기반으로 골랐어요.
@@ -91,7 +91,7 @@ export default function RecommendPage() {
                       ))}
                     </div>
                     <p className="small reason">
-                      <Sparkles size={12} /> {reason}
+                      <CornerDownRight size={12} /> {reason}
                     </p>
                   </div>
                 </div>

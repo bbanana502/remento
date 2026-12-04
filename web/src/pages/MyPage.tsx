@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Award, Check, Coins, LogOut, Palette, Pencil, ShoppingBag, CircleDashed, Lock } from "lucide-react";
+import { Award, Check, LogOut, Palette, Pencil, CircleDashed, Lock } from "lucide-react";
 import { api, ApiError } from "../api/ws";
 import { useApi } from "../api/hooks";
 import type { ShopItem } from "../api/types";
-import { useApp } from "../lib/app";
+import { themeAccent, useApp } from "../lib/app";
 import { Avatar, Chip, ErrorState, Modal, PageHeader, Skeleton, Spinner } from "../components/ui";
-import { formatDate, isHex, reasonLabel } from "../lib/format";
+import { formatDate, isHex, mute, reasonLabel } from "../lib/format";
 
 const KIND_LABEL: Record<ShopItem["kind"], string> = { frame: "테두리", theme: "테마", badge: "배지" };
 const KIND_ICON = { frame: CircleDashed, theme: Palette, badge: Award };
@@ -61,8 +61,8 @@ export default function MyPage() {
       <PageHeader
         title="마이"
         right={
-          <button className="icon-btn" onClick={logout} aria-label="로그아웃" title="로그아웃">
-            <LogOut size={20} />
+          <button className="btn btn-outline btn-sm" onClick={logout}>
+            <LogOut size={14} /> 로그아웃
           </button>
         }
       />
@@ -75,7 +75,7 @@ export default function MyPage() {
                 <h2>{user.nickname}</h2>
                 {user.badge && (
                   <span className="badge-chip">
-                    <Award size={12} /> {badgeItem?.name ?? "배지"}
+                    <Award size={12} strokeWidth={1.8} /> {badgeItem?.name ?? "배지"}
                   </span>
                 )}
               </div>
@@ -83,8 +83,8 @@ export default function MyPage() {
               <p className="small">{user.bio || "아직 소개가 없어요."}</p>
               <p className="muted xsmall">가입일 {formatDate(user.createdAt)}</p>
             </div>
-            <button className="icon-btn" onClick={() => setEditOpen(true)} aria-label="프로필 수정">
-              <Pencil size={18} />
+            <button className="icon-btn" onClick={() => setEditOpen(true)} aria-label="프로필 수정" title="프로필 수정">
+              <Pencil size={16} />
             </button>
           </section>
 
@@ -92,9 +92,7 @@ export default function MyPage() {
             <div className="row between">
               <div>
                 <p className="small points-label">보유 포인트</p>
-                <strong className="points-value">
-                  <Coins size={22} /> {balance.toLocaleString()}P
-                </strong>
+                <strong className="points-value">{balance.toLocaleString()}P</strong>
               </div>
               {points.data && <span className="small points-label">누적 적립 {points.data.earnedTotal.toLocaleString()}P</span>}
             </div>
@@ -123,12 +121,20 @@ export default function MyPage() {
               <p className="muted small">아직 포인트 내역이 없어요. 감상록을 쓰면 20P를 받아요.</p>
             )}
           </section>
+
+          <section className="card account-card">
+            <div className="grow">
+              <strong className="small">계정</strong>
+              <p className="muted xsmall">{user.email}</p>
+            </div>
+            <button className="btn btn-outline btn-sm" onClick={logout}>
+              <LogOut size={14} /> 로그아웃
+            </button>
+          </section>
         </div>
 
         <section className="stack">
-          <h2 className="section-title">
-            <ShoppingBag size={18} /> 포인트 상점
-          </h2>
+          <h2 className="section-title">포인트 상점</h2>
           <div className="chips">
             {(["all", "frame", "theme", "badge"] as const).map((k) => (
               <Chip key={k} active={kind === k} onClick={() => setKind(k)}>
@@ -139,7 +145,7 @@ export default function MyPage() {
           {shop.loading && !shop.data ? (
             <div className="shop-grid">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} h={170} r={16} />
+                <Skeleton key={i} h={170} r={12} />
               ))}
             </div>
           ) : shop.error && !shop.data ? (
@@ -150,16 +156,18 @@ export default function MyPage() {
                 .filter((i) => kind === "all" || i.kind === kind)
                 .map((it) => {
                   const Icon = KIND_ICON[it.kind];
-                  const color = isHex(it.preview) ? it.preview : "var(--primary)";
+                  const color = (it.kind === "theme" ? themeAccent(it.id, it.preview) : isHex(it.preview) ? mute(it.preview, 0.4) : null) ?? "var(--primary)";
                   return (
                     <article key={it.id} className={`card shop-item ${it.equipped ? "equipped" : ""}`}>
-                      <div className="shop-preview" style={{ background: it.kind === "theme" ? color : undefined }}>
+                      <div className="shop-preview">
                         {it.kind === "frame" ? (
-                          <span className="frame-demo" style={{ boxShadow: `0 0 0 4px var(--card), 0 0 0 7px ${color}` }}>
+                          <span className="frame-demo" style={{ boxShadow: `0 0 0 2px var(--surface), 0 0 0 4px ${color}` }}>
                             {Array.from(user.nickname)[0]}
                           </span>
+                        ) : it.kind === "theme" ? (
+                          <span className="theme-swatch" style={{ background: color }} />
                         ) : (
-                          <Icon size={28} color={it.kind === "theme" ? "#fff" : color} />
+                          <Icon size={22} strokeWidth={1.6} className="muted" />
                         )}
                       </div>
                       <span className="muted xsmall">{KIND_LABEL[it.kind]}</span>
@@ -170,12 +178,12 @@ export default function MyPage() {
                           <Check size={14} /> 장착 중
                         </button>
                       ) : it.owned ? (
-                        <button className="btn btn-soft btn-sm btn-block" disabled={busy === it.id} onClick={() => equip(it)}>
+                        <button className="btn btn-outline btn-sm btn-block" disabled={busy === it.id} onClick={() => equip(it)}>
                           {busy === it.id ? <Spinner size={14} /> : null} 장착하기
                         </button>
                       ) : (
-                        <button className="btn btn-primary btn-sm btn-block" disabled={busy === it.id || balance < it.price} onClick={() => purchase(it)}>
-                          {busy === it.id ? <Spinner size={14} /> : balance < it.price ? <Lock size={14} /> : <Coins size={14} />}
+                        <button className={`btn btn-sm btn-block ${balance < it.price ? "btn-outline" : "btn-primary"}`} disabled={busy === it.id || balance < it.price} onClick={() => purchase(it)}>
+                          {busy === it.id ? <Spinner size={14} /> : balance < it.price ? <Lock size={14} /> : null}
                           {it.price.toLocaleString()}P
                         </button>
                       )}

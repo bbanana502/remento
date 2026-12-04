@@ -4,7 +4,7 @@ import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Loader2, RotateCw, X } f
 import type { ApiError } from "../api/ws";
 import type { User } from "../api/types";
 import { frameColor, useApp } from "../lib/app";
-import { initial, shade } from "../lib/format";
+import { initial, mute } from "../lib/format";
 
 export function Spinner({ size = 20 }: { size?: number }) {
   return <Loader2 size={size} className="spin" aria-label="불러오는 중" />;
@@ -18,9 +18,9 @@ export function PageSkeleton() {
   return (
     <div className="stack" aria-busy="true">
       <Skeleton h={28} w="60%" />
-      <Skeleton h={140} r={16} />
-      <Skeleton h={96} r={16} />
-      <Skeleton h={96} r={16} />
+      <Skeleton h={140} r={12} />
+      <Skeleton h={96} r={12} />
+      <Skeleton h={96} r={12} />
     </div>
   );
 }
@@ -28,7 +28,7 @@ export function PageSkeleton() {
 export function ErrorState({ error, onRetry }: { error?: ApiError; onRetry?: () => void }) {
   return (
     <div className="state-box error">
-      <AlertCircle size={28} />
+      <AlertCircle size={22} />
       <p className="state-title">불러오지 못했어요</p>
       <p className="muted small">{error?.message ?? "잠시 후 다시 시도해 주세요."}</p>
       {onRetry && (
@@ -43,7 +43,7 @@ export function ErrorState({ error, onRetry }: { error?: ApiError; onRetry?: () 
 export function Empty({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <div className="state-box">
-      <Inbox size={28} />
+      <Inbox size={22} />
       <p className="muted">{text}</p>
       {children}
     </div>
@@ -66,15 +66,16 @@ export function SectionHeader({ title, to, linkText = "전체 보기", right }: 
 }
 
 export function Cover({ title, color, size = 64 }: { title: string; color: string; size?: number }) {
-  const c = color || "#5B3FD6";
+  // 작품 고유색은 살리되, 그라데이션 없이 채도를 낮춘 단색 블록으로
+  const c = color ? mute(color, 0.3) : "#8a8a96";
   return (
     <div
       className="cover"
       style={{
         width: size,
         height: Math.round(size * 1.4),
-        background: `linear-gradient(150deg, ${shade(c, 0.15)} 0%, ${c} 45%, ${shade(c, -0.45)} 100%)`,
-        fontSize: Math.round(size * 0.42),
+        background: c,
+        fontSize: Math.round(size * 0.36),
       }}
       aria-hidden="true"
     >
@@ -122,7 +123,7 @@ export function Avatar({ user, size = 40 }: { user: User; size?: number }) {
         width: size,
         height: size,
         fontSize: Math.round(size * 0.42),
-        boxShadow: ring ? `0 0 0 3px var(--bg), 0 0 0 ${size > 60 ? 6 : 5}px ${ring}` : undefined,
+        boxShadow: ring ? `0 0 0 2px var(--card), 0 0 0 ${size > 60 ? 4 : 3.5}px ${ring}` : undefined,
       }}
     >
       {initial(user.nickname)}

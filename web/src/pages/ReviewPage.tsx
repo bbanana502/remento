@@ -248,7 +248,7 @@ export default function ReviewPage() {
               <div className="stars" role="radiogroup" aria-label="별점">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n}점`} onClick={() => setRating(n)}>
-                    <Star size={24} fill={n <= rating ? "#F5B300" : "none"} color={n <= rating ? "#F5B300" : "var(--line-strong)"} />
+                    <Star size={24} fill={n <= rating ? "var(--star)" : "none"} color={n <= rating ? "var(--star)" : "var(--line-strong)"} />
                   </button>
                 ))}
               </div>
@@ -304,7 +304,7 @@ function ReviewCard({ r }: { r: Review }) {
         <span className="tag tag-xs">{labelFor(r.focus)}</span>
         <span className="stars-sm" aria-label={`별점 ${r.rating}점`}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <Star key={n} size={12} fill={n <= r.rating ? "#F5B300" : "none"} color={n <= r.rating ? "#F5B300" : "var(--line-strong)"} />
+            <Star key={n} size={12} fill={n <= r.rating ? "var(--star)" : "none"} color={n <= r.rating ? "var(--star)" : "var(--line-strong)"} />
           ))}
         </span>
       </div>

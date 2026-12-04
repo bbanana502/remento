@@ -37,6 +37,8 @@ interface Pending {
   timer: ReturnType<typeof setTimeout>;
   raw: string;
   sent: boolean;
+  action: string;
+  withToken: boolean;
 }
 
 type EventHandler = (data: unknown) => void;
@@ -198,7 +200,12 @@ export class WsClient {
     clearTimeout(p.timer);
     this.pending.delete(res.id);
     if (res.ok) p.resolve(res.data);
-    else p.reject(new ApiError(res.error ?? { code: "UNKNOWN", message: "알 수 없는 오류가 발생했어요." }));
+    else {
+      const err = new ApiError(res.error ?? { code: "UNKNOWN", message: "알 수 없는 오류가 발생했어요." });
+      // 저장된 토큰이 더 이상 유효하지 않으면 로그인 화면으로 돌려보낸다
+      if (err.code === "UNAUTHENTICATED" && p.withToken && !p.action.startsWith("auth.")) this.emit("auth.expired", null);
+      p.reject(err);
+    }
   }
 
   // ---------- 요청 ----------
@@ -214,7 +221,7 @@ export class WsClient {
         this.queue = this.queue.filter((q) => q !== id);
         reject(new ApiError({ code: "TIMEOUT", message: "응답이 늦어지고 있어요. 잠시 후 다시 시도해 주세요." }));
       }, REQUEST_TIMEOUT_MS);
-      const p: Pending = { resolve: resolve as (d: unknown) => void, reject, timer, raw, sent: false };
+      const p: Pending = { resolve: resolve as (d: unknown) => void, reject, timer, raw, sent: false, action, withToken: !!this.token };
       this.pending.set(id, p);
       this.sendRaw(id, p);
     });

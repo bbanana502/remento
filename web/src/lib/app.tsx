@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, ApiError } from "../api/ws";
 import type { PointsAwardedEvent, ShopItem, User } from "../api/types";
-import { isHex, reasonLabel, shade } from "./format";
+import { isHex, mute, reasonLabel, shade } from "./format";
 
 // ---------------- 토스트 ----------------
 export interface Toast {
@@ -12,13 +12,21 @@ export interface Toast {
 
 // ---------------- 상점 아이템 미리보기 색 (테마/테두리) ----------------
 const PREVIEW_KEY = "remento.itemPreview";
+// 테마는 강조색 하나만 바꾼다. 차분한 톤을 유지하려고 채도를 낮춘 값을 쓴다.
 const BUILTIN_PREVIEW: Record<string, string> = {
-  "theme-forest": "#2F9E62",
-  "theme-sunset": "#E8590C",
-  "theme-night": "#8B7CF6",
-  "theme-ocean": "#1C7ED6",
-  "theme-rose": "#D6409F",
+  "theme-forest": "#3f7259",
+  "theme-sunset": "#a5603f",
+  "theme-night": "#8b89c9",
+  "theme-ocean": "#3f6a92",
+  "theme-rose": "#94587a",
 };
+
+/** 테마 아이템이 실제로 적용할 강조색 (미리보기 스와치용) */
+export function themeAccent(themeId: string, preview: string): string | null {
+  const builtin = BUILTIN_PREVIEW[themeId];
+  if (builtin) return builtin;
+  return isHex(preview) ? mute(preview, 0.4) : null;
+}
 
 function loadPreviewMap(): Record<string, string> {
   try {
@@ -28,22 +36,23 @@ function loadPreviewMap(): Record<string, string> {
   }
 }
 
-const DEFAULT_PRIMARY = "#5B3FD6";
+const DEFAULT_PRIMARY = "#4b4a8f";
 
 function applyTheme(themeId: string, previews: Record<string, string>) {
   const root = document.documentElement;
   let primary = DEFAULT_PRIMARY;
   let dark = false;
   if (themeId && themeId.startsWith("theme-")) {
-    const p = previews[themeId] ?? BUILTIN_PREVIEW[themeId];
-    if (p && isHex(p)) primary = p;
+    const builtin = BUILTIN_PREVIEW[themeId];
+    const p = builtin ?? previews[themeId];
+    if (p && isHex(p)) primary = builtin ? p : mute(p, 0.4);
     dark = themeId.includes("night") || themeId.includes("dark");
   }
   root.style.setProperty("--primary", primary);
-  root.style.setProperty("--primary-strong", shade(primary, -0.18));
+  root.style.setProperty("--primary-strong", shade(primary, dark ? 0.12 : -0.16));
   root.dataset.theme = dark ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", primary);
+  if (meta) meta.setAttribute("content", dark ? "#151518" : "#ffffff");
 }
 
 // ---------------- 컨텍스트 ----------------
@@ -184,5 +193,5 @@ export function useApp(): AppCtx {
 export function frameColor(frameId: string, previews: Record<string, string>): string | null {
   if (!frameId) return null;
   const p = previews[frameId];
-  return p && isHex(p) ? p : "var(--primary)";
+  return p && isHex(p) ? mute(p, 0.4) : "var(--primary)";
 }

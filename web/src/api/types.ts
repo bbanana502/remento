@@ -235,6 +235,8 @@ export interface ReviewInput {
 export interface ActionMap {
   "auth.signup": { req: { email: string; password: string; nickname: string }; res: { token: string; user: User } };
   "auth.login": { req: { email: string; password: string }; res: { token: string; user: User } };
+  "auth.config": { req: Record<string, never>; res: { googleClientId: string } };
+  "auth.google": { req: { idToken: string }; res: { token: string; user: User; isNew: boolean } };
   "auth.resume": { req: { token: string }; res: { user: User } };
   "auth.me": { req: Record<string, never>; res: { user: User } };
   "profile.update": { req: { nickname: string; bio: string }; res: { user: User } };

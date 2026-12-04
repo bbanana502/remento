@@ -78,3 +78,25 @@ class SetCosmeticsRequest(_message.Message):
     theme: str
     badge: str
     def __init__(self, user_id: _Optional[int] = ..., avatar_frame: _Optional[str] = ..., theme: _Optional[str] = ..., badge: _Optional[str] = ...) -> None: ...
+
+class GoogleLoginRequest(_message.Message):
+    __slots__ = ("id_token",)
+    ID_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    id_token: str
+    def __init__(self, id_token: _Optional[str] = ...) -> None: ...
+
+class GoogleAuthReply(_message.Message):
+    __slots__ = ("token", "user", "is_new")
+    TOKEN_FIELD_NUMBER: _ClassVar[int]
+    USER_FIELD_NUMBER: _ClassVar[int]
+    IS_NEW_FIELD_NUMBER: _ClassVar[int]
+    token: str
+    user: User
+    is_new: bool
+    def __init__(self, token: _Optional[str] = ..., user: _Optional[_Union[User, _Mapping]] = ..., is_new: bool = ...) -> None: ...
+
+class AuthConfigReply(_message.Message):
+    __slots__ = ("google_client_id",)
+    GOOGLE_CLIENT_ID_FIELD_NUMBER: _ClassVar[int]
+    google_client_id: str
+    def __init__(self, google_client_id: _Optional[str] = ...) -> None: ...

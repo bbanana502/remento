@@ -101,6 +101,19 @@ async def login(conn: Conn, p: dict) -> dict:
     return {"token": r.token, "user": conn.user}
 
 
+@action("auth.config", auth=False)
+async def auth_config(conn: Conn, p: dict) -> dict:
+    r = await clients.user().AuthConfig(common_pb2.Empty(), timeout=T)
+    return {"googleClientId": r.google_client_id}
+
+
+@action("auth.google", auth=False)
+async def auth_google(conn: Conn, p: dict) -> dict:
+    r = await clients.user().GoogleLogin(user_pb2.GoogleLoginRequest(id_token=need(p, "idToken")), timeout=T)
+    conn.user = d(r.user)
+    return {"token": r.token, "user": conn.user, "isNew": r.is_new}
+
+
 @action("auth.resume", auth=False)
 async def resume(conn: Conn, p: dict) -> dict:
     u = await clients.user().VerifyToken(user_pb2.VerifyTokenRequest(token=need(p, "token")), timeout=T)

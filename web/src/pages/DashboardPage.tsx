@@ -1,17 +1,12 @@
-import { CalendarCheck, Clock, Flame, Trophy, Activity, BookOpen, PenLine, CheckCircle2 } from "lucide-react";
 import { useApi } from "../api/hooks";
 import type { KeyCount } from "../api/types";
 import { Grass, GrassLegend } from "../components/Grass";
 import { ErrorState, PageHeader, PageSkeleton, Skeleton } from "../components/ui";
 import { formatMinutes, labelFor } from "../lib/format";
 
-const TYPE_COLORS: Record<string, string> = {
-  movie: "#5B3FD6",
-  drama: "#1C7ED6",
-  webtoon: "#2F9E62",
-  book: "#E8590C",
-};
-const FALLBACK = ["#5B3FD6", "#1C7ED6", "#2F9E62", "#E8590C", "#D6409F", "#8B8D98"];
+// 강조색 1개 + 회색 단계로만 구분한다
+const SERIES = ["var(--primary)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
+const seriesColor = (_: string, i: number) => SERIES[i % SERIES.length];
 
 export default function DashboardPage() {
   const act = useApi("activity.get", { days: 182 });
@@ -28,10 +23,10 @@ export default function DashboardPage() {
       ) : act.data ? (
         <>
           <div className="stat-tiles">
-            <StatTile icon={<Flame size={18} color="#E8590C" />} label="현재 연속" value={`${act.data.currentStreak}일`} />
-            <StatTile icon={<Trophy size={18} color="#F08C00" />} label="최장 연속" value={`${act.data.longestStreak}일`} />
-            <StatTile icon={<Activity size={18} color="var(--primary)" />} label="총 활동" value={`${act.data.total}회`} />
-            <StatTile icon={<CalendarCheck size={18} color="#2F9E62" />} label="이번 주" value={`${act.data.thisWeek}회`} />
+            <StatTile label="현재 연속" value={`${act.data.currentStreak}일`} />
+            <StatTile label="최장 연속" value={`${act.data.longestStreak}일`} />
+            <StatTile label="총 활동" value={`${act.data.total}회`} />
+            <StatTile label="이번 주" value={`${act.data.thisWeek}회`} />
           </div>
           <section className="card">
             <h3 className="card-title">최근 26주 활동</h3>
@@ -56,15 +51,15 @@ export default function DashboardPage() {
       ) : stats.data ? (
         <>
           <div className="stat-tiles">
-            <StatTile icon={<Clock size={18} color="var(--primary)" />} label="총 감상 시간" value={formatMinutes(stats.data.totalMinutes)} />
-            <StatTile icon={<BookOpen size={18} color="#1C7ED6" />} label="서재 작품" value={`${stats.data.libraryCount}개`} />
-            <StatTile icon={<CheckCircle2 size={18} color="#2F9E62" />} label="완료" value={`${stats.data.doneCount}개`} />
-            <StatTile icon={<PenLine size={18} color="#D6409F" />} label="감상록" value={`${stats.data.reviewCount}개`} />
+            <StatTile label="총 감상 시간" value={formatMinutes(stats.data.totalMinutes)} />
+            <StatTile label="서재 작품" value={`${stats.data.libraryCount}개`} />
+            <StatTile label="완료" value={`${stats.data.doneCount}개`} />
+            <StatTile label="감상록" value={`${stats.data.reviewCount}개`} />
           </div>
           <div className="dash-grid">
             <section className="card">
               <h3 className="card-title">콘텐츠 유형</h3>
-              <Donut data={stats.data.typeCounts} colorOf={(k, i) => TYPE_COLORS[k] ?? FALLBACK[i % FALLBACK.length]} />
+              <Donut data={[...stats.data.typeCounts].sort((a, b) => b.count - a.count)} colorOf={seriesColor} />
             </section>
             <section className="card">
               <h3 className="card-title">선호 장르 TOP 5</h3>
@@ -76,7 +71,7 @@ export default function DashboardPage() {
             </section>
             <section className="card">
               <h3 className="card-title">감상 포커스</h3>
-              <Donut data={stats.data.focusCounts} colorOf={(_, i) => FALLBACK[i % FALLBACK.length]} />
+              <Donut data={[...stats.data.focusCounts].sort((a, b) => b.count - a.count)} colorOf={seriesColor} />
             </section>
             <section className="card">
               <h3 className="card-title">형식 · 세계관</h3>
@@ -89,13 +84,10 @@ export default function DashboardPage() {
   );
 }
 
-function StatTile({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card stat-tile">
-      <div className="row gap-sm muted small">
-        {icon}
-        {label}
-      </div>
+    <div className="stat-tile">
+      <span className="muted small">{label}</span>
       <strong className="stat-value">{value}</strong>
     </div>
   );
@@ -110,7 +102,7 @@ function Donut({ data, colorOf }: { data: KeyCount[]; colorOf: (key: string, i: 
   return (
     <div className="donut-wrap">
       <svg viewBox="0 0 120 120" width="140" height="140" role="img" aria-label="비율 차트">
-        <circle cx="60" cy="60" r={R} fill="none" stroke="var(--surface-2)" strokeWidth="18" />
+        <circle cx="60" cy="60" r={R} fill="none" stroke="var(--surface-2)" strokeWidth="12" />
         {data.map((d, i) => {
           if (!d.count) return null;
           const len = (d.count / total) * C;
@@ -123,7 +115,7 @@ function Donut({ data, colorOf }: { data: KeyCount[]; colorOf: (key: string, i: 
               r={R}
               fill="none"
               stroke={colorOf(d.key, i)}
-              strokeWidth="18"
+              strokeWidth="12"
               strokeDasharray={`${Math.max(0, len - gap)} ${C}`}
               strokeDashoffset={-acc}
               transform="rotate(-90 60 60)"
@@ -188,7 +180,7 @@ function HourHistogram({ data }: { data: number[] }) {
           const h = (v / max) * (H - 8);
           return (
             <g key={i}>
-              <rect x={i * bw + 3} y={H - h} width={bw - 6} height={Math.max(h, v ? 2 : 0)} rx="3" fill={i === peak && v ? "var(--primary)" : "var(--primary-soft-strong)"}>
+              <rect x={i * bw + 3} y={H - h} width={bw - 6} height={Math.max(h, v ? 2 : 0)} rx="2" fill={i === peak && v ? "var(--primary)" : "var(--chart-4)"}>
                 <title>{`${i}시 · ${v}회`}</title>
               </rect>
               {i % 3 === 0 && (

@@ -66,6 +66,16 @@ class UserServiceStub(object):
                 request_serializer=user__pb2.SetCosmeticsRequest.SerializeToString,
                 response_deserializer=user__pb2.User.FromString,
                 _registered_method=True)
+        self.GoogleLogin = channel.unary_unary(
+                '/remento.v1.UserService/GoogleLogin',
+                request_serializer=user__pb2.GoogleLoginRequest.SerializeToString,
+                response_deserializer=user__pb2.GoogleAuthReply.FromString,
+                _registered_method=True)
+        self.AuthConfig = channel.unary_unary(
+                '/remento.v1.UserService/AuthConfig',
+                request_serializer=common__pb2.Empty.SerializeToString,
+                response_deserializer=user__pb2.AuthConfigReply.FromString,
+                _registered_method=True)
 
 
 class UserServiceServicer(object):
@@ -108,6 +118,18 @@ class UserServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GoogleLogin(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def AuthConfig(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_UserServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -140,6 +162,16 @@ def add_UserServiceServicer_to_server(servicer, server):
                     servicer.SetCosmetics,
                     request_deserializer=user__pb2.SetCosmeticsRequest.FromString,
                     response_serializer=user__pb2.User.SerializeToString,
+            ),
+            'GoogleLogin': grpc.unary_unary_rpc_method_handler(
+                    servicer.GoogleLogin,
+                    request_deserializer=user__pb2.GoogleLoginRequest.FromString,
+                    response_serializer=user__pb2.GoogleAuthReply.SerializeToString,
+            ),
+            'AuthConfig': grpc.unary_unary_rpc_method_handler(
+                    servicer.AuthConfig,
+                    request_deserializer=common__pb2.Empty.FromString,
+                    response_serializer=user__pb2.AuthConfigReply.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -305,6 +337,60 @@ class UserService(object):
             '/remento.v1.UserService/SetCosmetics',
             user__pb2.SetCosmeticsRequest.SerializeToString,
             user__pb2.User.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GoogleLogin(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/remento.v1.UserService/GoogleLogin',
+            user__pb2.GoogleLoginRequest.SerializeToString,
+            user__pb2.GoogleAuthReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AuthConfig(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/remento.v1.UserService/AuthConfig',
+            common__pb2.Empty.SerializeToString,
+            user__pb2.AuthConfigReply.FromString,
             options,
             channel_credentials,
             insecure,

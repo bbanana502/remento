@@ -4,9 +4,12 @@ import hmac
 import secrets
 from datetime import datetime, timedelta
 
+import asyncio
+import os
+
 import grpc
 import jwt
-from sqlalchemy import DateTime, Integer, String, select
+from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from remento_common import config
@@ -34,6 +37,31 @@ class UserRow(Base):
     theme: Mapped[str] = mapped_column(String(40), default="")
     badge: Mapped[str] = mapped_column(String(40), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class IdentityRow(Base):
+    """외부 로그인(Google) 계정 연결. 한 사용자에 여러 로그인 방법을 붙일 수 있다."""
+    __tablename__ = "oauth_identities"
+    __table_args__ = (UniqueConstraint("provider", "subject"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    provider: Mapped[str] = mapped_column(String(20))
+    subject: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+_google_jwks = jwt.PyJWKClient("https://www.googleapis.com/oauth2/v3/certs", cache_keys=True)
+
+
+def verify_google_token(token: str) -> dict:
+    """Google ID 토큰 서명 · 발급자 · 대상(클라이언트 ID) · 만료를 검증하고 내용을 돌려준다."""
+    key = _google_jwks.get_signing_key_from_jwt(token).key
+    data = jwt.decode(token, key, algorithms=["RS256"], audience=GOOGLE_CLIENT_ID,
+                      issuer=["accounts.google.com", "https://accounts.google.com"])
+    if not data.get("email") or not data.get("email_verified"):
+        raise jwt.InvalidTokenError("email not verified")
+    return data
 
 
 def hash_password(password: str, salt: str) -> str:
@@ -124,6 +152,39 @@ class UserService(user_pb2_grpc.UserServiceServicer):
             u.avatar_frame, u.theme, u.badge = request.avatar_frame, request.theme, request.badge
             await s.commit()
             return to_pb(u)
+
+
+    async def AuthConfig(self, request, context):
+        return user_pb2.AuthConfigReply(google_client_id=GOOGLE_CLIENT_ID)
+
+    async def GoogleLogin(self, request, context):
+        if not GOOGLE_CLIENT_ID:
+            await context.abort(grpc.StatusCode.FAILED_PRECONDITION, "Google 로그인이 아직 설정되지 않았어요.")
+        try:
+            # 공개키를 받아오는 네트워크 호출이 있어서 스레드에서 실행
+            info = await asyncio.to_thread(verify_google_token, request.id_token)
+        except (jwt.PyJWTError, jwt.PyJWKClientError, ValueError):
+            await context.abort(grpc.StatusCode.UNAUTHENTICATED, "Google 로그인 확인에 실패했어요. 다시 시도해 주세요.")
+        sub, email = info["sub"], info["email"].strip().lower()
+        async with db.session() as s:
+            ident = await s.scalar(select(IdentityRow).where(IdentityRow.provider == "google", IdentityRow.subject == sub))
+            is_new = False
+            if ident:
+                u = await s.get(UserRow, ident.user_id)
+            else:
+                # 같은 이메일로 가입한 계정이 있으면 거기에 Google 로그인을 붙인다 (Google이 이메일 소유를 확인함)
+                u = await s.scalar(select(UserRow).where(UserRow.email == email))
+                if not u:
+                    salt = secrets.token_hex(16)
+                    nickname = (info.get("name") or email.split("@")[0]).strip()[:20] or "새 사용자"
+                    u = UserRow(email=email, nickname=nickname, salt=salt,
+                                password_hash=hash_password(secrets.token_urlsafe(32), salt))  # 비밀번호 로그인은 불가
+                    s.add(u)
+                    await s.flush()
+                    is_new = True
+                s.add(IdentityRow(user_id=u.id, provider="google", subject=sub))
+                await s.commit()
+            return user_pb2.GoogleAuthReply(token=make_token(u.id), user=to_pb(u), is_new=is_new)
 
 
 async def startup() -> None:

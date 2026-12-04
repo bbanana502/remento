@@ -21,12 +21,13 @@ export const KIND_LABEL: Record<RelationKind, string> = {
   etc: "기타",
 };
 
+/** 관계 종류: 채도를 낮춘 톤 + 선 패턴으로만 구분 */
 export const KIND_STYLE: Record<RelationKind, { color: string; dash?: string }> = {
-  ally: { color: "#5B3FD6" },
-  rival: { color: "#E5484D", dash: "6 4" },
-  love: { color: "#D6409F" },
-  family: { color: "#2F9E62", dash: "10 3" },
-  etc: { color: "#8B8D98", dash: "2 4" },
+  ally: { color: "#6b74a3" },
+  rival: { color: "#a86b6b", dash: "6 4" },
+  love: { color: "#9a7491" },
+  family: { color: "#6c8c7a", dash: "10 3" },
+  etc: { color: "#9b9ba5", dash: "2 4" },
 };
 
 export const REASON_LABEL: Record<string, string> = {
@@ -104,6 +105,16 @@ export function shade(hex: string, amount: number): string {
 /** 서버 키워드에 # 이 붙어 오든 아니든 "#키워드" 로 통일 */
 export function hashTag(k: string): string {
   return "#" + k.replace(/^#+/, "").trim();
+}
+
+/** 색의 채도를 amount(0~1) 만큼 회색 쪽으로 낮춘다 */
+export function mute(hex: string, amount = 0.35): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const gray = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
+  return "#" + rgb.map((c) => Math.round(c + (gray - c) * amount).toString(16).padStart(2, "0")).join("");
 }
 
 export function isHex(s: string): boolean {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookmarkPlus, Check, Clock, PenLine, Search, Sparkles } from "lucide-react";
+import { BookmarkPlus, Check, Clock, History, PenLine, Search } from "lucide-react";
 import { api, ApiError } from "../api/ws";
 import { useApi } from "../api/hooks";
 import type { CatalogItem, ContentType, LibraryEntry } from "../api/types";
@@ -120,7 +120,7 @@ function MyLibrary(props: {
                     <PenLine size={14} /> 감상록
                   </Link>
                   <Link to={`/recap/${e.id}`} className="btn btn-soft btn-sm">
-                    <Sparkles size={14} /> AI 복기
+                    <History size={14} /> AI 복기
                   </Link>
                 </div>
               </article>

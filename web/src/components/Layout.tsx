@@ -1,5 +1,5 @@
 import { NavLink, Outlet, Link } from "react-router-dom";
-import { BarChart3, BookOpen, Coins, Home, Plus, Sparkles, User as UserIcon, Wand2, Compass, WifiOff } from "lucide-react";
+import { BarChart3, BookOpen, Home, LogOut, SquarePen, User as UserIcon, Hexagon, Compass, WifiOff } from "lucide-react";
 import { useConnState } from "../api/hooks";
 import { api } from "../api/ws";
 import { useApp } from "../lib/app";
@@ -16,13 +16,13 @@ interface NavItem {
 const TABS: NavItem[] = [
   { to: "/", label: "홈", icon: Home, end: true },
   { to: "/library", label: "기록", icon: BookOpen },
-  { to: "/review/new", label: "감상록", icon: Plus, plus: true },
+  { to: "/review/new", label: "감상록", icon: SquarePen, plus: true },
   { to: "/dashboard", label: "대시보드", icon: BarChart3 },
   { to: "/my", label: "마이", icon: UserIcon },
 ];
 
 const SIDE_EXTRA: NavItem[] = [
-  { to: "/cpti", label: "CPTI 분석", icon: Wand2 },
+  { to: "/cpti", label: "CPTI 분석", icon: Hexagon },
   { to: "/recommend", label: "추천 콘텐츠", icon: Compass },
 ];
 
@@ -30,7 +30,6 @@ export function Logo() {
   return (
     <Link to="/" className="logo">
       Remento
-      <Sparkles size={16} className="logo-spark" />
     </Link>
   );
 }
@@ -61,7 +60,6 @@ function Toasts() {
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast ${t.kind}`}>
-          {t.kind === "points" && <Coins size={16} />}
           {t.text}
         </div>
       ))}
@@ -70,32 +68,40 @@ function Toasts() {
 }
 
 export function Layout() {
-  const { user } = useApp();
+  const { user, logout } = useApp();
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Logo />
-        <p className="tagline">기억을 다시, 콘텐츠를 이어가요</p>
+        <div className="side-brand">
+          <Logo />
+        </div>
         <nav className="side-nav">
           {[...TABS, ...SIDE_EXTRA].map((t) => (
             <NavLink key={t.to} to={t.to} end={t.end} className="side-link">
-              <t.icon size={18} />
+              <t.icon size={17} strokeWidth={1.8} />
               {t.plus ? "감상록 작성" : t.label}
             </NavLink>
           ))}
         </nav>
         {user && (
-          <Link to="/my" className="side-user">
-            <Avatar user={user} size={36} />
-            <div>
-              <strong>{user.nickname}</strong>
-              <span className="muted small">{user.email}</span>
+          <div className="side-foot">
+            <Link to="/my" className="side-user">
+              <Avatar user={user} size={32} />
+              <div>
+                <strong>{user.nickname}</strong>
+                <span className="muted xsmall">{user.email}</span>
+              </div>
+            </Link>
+            <div className="side-foot-row">
+              <span className="side-conn">
+                <ConnectionDot /> <span className="muted xsmall">서버</span>
+              </span>
+              <button className="side-logout" onClick={logout}>
+                <LogOut size={14} /> 로그아웃
+              </button>
             </div>
-          </Link>
+          </div>
         )}
-        <div className="side-conn">
-          <ConnectionDot /> <span className="muted small">게이트웨이</span>
-        </div>
       </aside>
 
       <div className="main-col">
@@ -106,18 +112,12 @@ export function Layout() {
       </div>
 
       <nav className="tabbar" aria-label="주요 메뉴">
-        {TABS.map((t) =>
-          t.plus ? (
-            <NavLink key={t.to} to={t.to} className="tab-plus" aria-label="감상록 작성">
-              <Plus size={26} />
-            </NavLink>
-          ) : (
-            <NavLink key={t.to} to={t.to} end={t.end} className="tab">
-              <t.icon size={22} />
-              <span>{t.label}</span>
-            </NavLink>
-          ),
-        )}
+        {TABS.map((t) => (
+          <NavLink key={t.to} to={t.to} end={t.end} className="tab">
+            <t.icon size={21} strokeWidth={1.8} />
+            <span>{t.label}</span>
+          </NavLink>
+        ))}
       </nav>
       <Toasts />
     </div>

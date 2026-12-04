@@ -12,6 +12,8 @@ service UserService {
   rpc GetProfile(UserId) returns (User);
   rpc UpdateProfile(UpdateProfileRequest) returns (User);
   rpc SetCosmetics(SetCosmeticsRequest) returns (User);
+  rpc GoogleLogin(GoogleLoginRequest) returns (GoogleAuthReply);
+  rpc AuthConfig(Empty) returns (AuthConfigReply);
 }
 
 message User {
@@ -56,4 +58,19 @@ message SetCosmeticsRequest {
   string avatar_frame = 2;
   string theme = 3;
   string badge = 4;
+}
+
+// Google 로그인: 웹에서 받은 Google ID 토큰을 서버가 검증한다
+message GoogleLoginRequest {
+  string id_token = 1;
+}
+
+message GoogleAuthReply {
+  string token = 1;
+  User user = 2;
+  bool is_new = 3;      // 이번에 새로 가입한 계정인지
+}
+
+message AuthConfigReply {
+  string google_client_id = 1;   // 비어 있으면 Google 로그인 꺼짐
 }

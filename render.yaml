@@ -16,5 +16,7 @@ services:
         value: remento
       - key: JWT_SECRET
         generateValue: true
+      - key: GOOGLE_CLIENT_ID    # Google 로그인용 OAuth 클라이언트 ID (공개값, 비우면 Google 로그인 꺼짐)
+        sync: false
       - key: AI_PROVIDER
         value: mock
