@@ -36,6 +36,13 @@ def database_url(service: str) -> str:
     if url:
         if url.startswith("postgresql://"):
             url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        # 비밀번호를 주소 안에 직접 넣지 않고 DB_PASSWORD로 따로 받을 수 있게 한다
+        # (특수문자는 자동으로 퍼센트 인코딩). 예: postgresql://user:[YOUR-DATABASE-PASSWORD]@host/db
+        pw = os.getenv("DB_PASSWORD", "")
+        if pw:
+            from urllib.parse import quote
+            for placeholder in ("[YOUR-DATABASE-PASSWORD]", "[YOUR-PASSWORD]"):
+                url = url.replace(placeholder, quote(pw, safe=""))
         return url
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     return f"sqlite+aiosqlite:///{DATA_DIR / (service + '.db')}"

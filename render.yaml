@@ -8,7 +8,9 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL        # Supabase 연결 문자열 (배포할 때 직접 입력)
+      - key: DATABASE_URL        # Supabase Session pooler 주소. 비밀번호 자리는 [YOUR-DATABASE-PASSWORD] 그대로 둔다
+        sync: false
+      - key: DB_PASSWORD         # Supabase DB 비밀번호 (배포할 때 직접 입력)
         sync: false
       - key: DB_SCHEMA
         value: remento

@@ -13,12 +13,12 @@
 1. supabase.com 에서 프로젝트를 연다 (새로 만들거나 기존 프로젝트를 써도 된다. 테이블은 `remento` 스키마에만 생겨서 다른 프로젝트 테이블과 섞이지 않는다).
 2. 상단 **Connect** → **Session pooler** 연결 문자열을 복사한다. 형식: `postgresql://postgres.xxxx:[비밀번호]@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`
    - Transaction pooler(6543)가 아니라 **Session pooler(5432)** 를 쓴다.
-   - `[YOUR-PASSWORD]` 자리에 DB 비밀번호를 넣는다.
+   - 비밀번호 자리(`[YOUR-PASSWORD]`)는 **그대로 두고**, 비밀번호는 Render의 `DB_PASSWORD` 칸에 따로 넣는다. 특수문자도 서버가 알아서 처리한다.
 
 ## 2. Render — 백엔드
 
 1. render.com 에 GitHub 계정으로 로그인 → **New + → Blueprint** → 이 저장소 선택.
-2. `render.yaml` 을 읽어 `remento-api` 서비스가 만들어진다. `DATABASE_URL` 칸에 1번 연결 문자열을 붙여 넣고 **Apply**.
+2. `render.yaml` 을 읽어 `remento-api` 서비스가 만들어진다. `DATABASE_URL` 칸에 1번 연결 문자열을, `DB_PASSWORD` 칸에 DB 비밀번호를 넣고 **Apply**.
 3. 배포가 끝나면 `https://remento-api.onrender.com/health` 에서 서비스 5개가 `ok` 인지 확인.
    - 무료 플랜은 15분 동안 요청이 없으면 잠든다. 잠든 뒤 첫 접속은 30~50초 걸린다.
 
